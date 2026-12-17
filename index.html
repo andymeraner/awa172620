@@ -2,8 +2,8 @@
 <html lang="de">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RWTFRCfoHgX7WksJhUvWz+WH7ajzOaS9NU2pUD55gnw='; style-src 'sha256-jRhONaXOBE3XCN/HUF/GuwsAoP1OD7G77aXFF79Cjbo='; form-action 'none'; base-uri 'none'">
-<title>Sicherheitsquiz</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WhP1WiBvwzO4WNdKmBR2VWtZbYvPzLVsbNcL0lWueYE='; style-src 'sha256-4+xoViAX9ekw0GYaTof9YBEYGq0YhvmGBXlvmtfk7QE='; form-action 'none'; base-uri 'none'">
+<title>Sicherheitssimulation</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f4;color:#142e35;font:17px/1.5 system-ui,sans-serif}
@@ -18,35 +18,26 @@ section{overflow:hidden;border-radius:24px;background:white;box-shadow:0 10px 40
 .top{background:#123639;color:white;padding:clamp(19px,5vw,36px)}
 .row{color:#a7ebcf;font-weight:650;font-size:14px}
 h1{font-size:clamp(25px,5vw,36px);line-height:1.2;letter-spacing:-.03em;margin:15px 0 22px}
-progress{width:100%;display:block;height:6px;border:none;border-radius:6px;overflow:hidden;background:#375656}
-progress::-webkit-progress-bar{background:#375656}
-progress::-webkit-progress-value{background:#80e2b2}
-progress::-moz-progress-bar{background:#80e2b2}
 .content{padding:clamp(16px,5vw,36px)}
 p{margin:0 0 20px}
 #choices{display:grid;gap:10px}
 #choices button{text-align:left;display:flex;align-items:center;gap:12px;line-height:1.35}
 #choices b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#edf3f2}
-button:focus-visible,h1:focus-visible{outline:3px solid #3184d3;outline-offset:3px}
+button:focus-visible,#feedback:focus-visible{outline:3px solid #3184d3;outline-offset:3px}
 #choices button:enabled:hover{border-color:#10594f;background:#f3fbf9}
 button:disabled{opacity:1;cursor:default}
-#choices .good{border-color:#17735d;background:#e4f7ed}
-#choices .bad{border-color:#a14429;background:#fff2e8}
-#feedback:not(:empty){margin-top:22px}
+#feedback:not(:empty){margin-top:20px;padding:18px;border-radius:12px;background:#edf6f1}#feedback p{margin:8px 0 0}#choices [aria-pressed=true]{color:#123639;background:#def4eb;border-color:#10594f}#choices [aria-pressed=true] b{color:white;background:#10594f}#privacy{font-size:15px;color:#496467}
 #next{margin-top:20px;font-weight:650;width:100%;border:0}
 footer{padding:18px 6px;color:#496467;text-align:center;font-size:14px}
 </style>
 <main>
 <header><strong id="brand"></strong><nav aria-label="Sprache / Lingua"><button lang="de" id="de">DE</button><button lang="it" id="it">IT</button></nav></header>
 <section>
-<div class="top">
-<div class="row"><span id="topic"></span><span id="count"></span></div>
-<h1 tabindex="-1" id="title"></h1>
-<progress max="3" value="0"></progress>
-</div>
+<div class="top"><div class="row" id="topic"></div><h1 id="title" tabindex="-1"></h1></div>
 <div class="content">
-<p id="question"></p><div id="choices"></div>
-<div role="status" id="feedback"></div>
+<p id="question"></p><p id="privacy"></p>
+<div id="choices"><button id="yes"><b>A</b><span></span></button><button id="no"><b>B</b><span></span></button></div>
+<div role="status" id="feedback" tabindex="-1"></div>
 <button hidden id="next"></button>
 </div>
 </section>
@@ -55,77 +46,54 @@ footer{padding:18px 6px;color:#496467;text-align:center;font-size:14px}
 <script>
 'use strict'
 const copy={
-de:{
-brand:'Sicherheitsquiz',topic:'Phishing erkennen',step:'Frage',of:'von',right:'Richtig.',wrong:'Sicherer ist Antwort',next:'Nächste Frage',finish:'Ergebnis ansehen',restart:'Noch einmal üben',score:'richtig',end:'Auswertung',note:'Keine Anmeldung. Deine Antworten bleiben nur bis zum Neuladen im Browser.',
-summary:'Öffne vertraute Dienste über deine eigenen Lesezeichen. Prüfe ungewöhnliche Anfragen über einen zweiten, bekannten Kontaktweg und melde verdächtige Nachrichten frühzeitig.',
-items:[
-['Eine unerwartete Nachricht','Eine E-Mail fordert dich auf, noch heute deine Personaldaten zu bestätigen. Wie prüfst du, ob die Aufforderung echt ist?',
-['Ich antworte direkt auf die Nachricht.','Ich öffne das bekannte Personalportal über mein Lesezeichen.','Ich verlasse mich auf das Firmenlogo.'],1,
-'Logo und Anzeigename können täuschen. Über dein gespeichertes Lesezeichen erreichst du das vertraute Portal unabhängig von der Nachricht.'],
-['Eine Anfrage auf dem Handy','Du erhältst eine Aufforderung, eine Anmeldung zu bestätigen. Du hast dich gerade nirgends angemeldet. Was tust du?',
-['Ich lehne ab und melde den Vorfall der IT.','Ich bestätige einmal, damit die Meldung verschwindet.','Ich warte ab und bestätige bei der nächsten Anfrage.'],0,
-'Bestätige nur Anmeldungen, die du selbst begonnen hast. Die IT kann prüfen, ob jemand auf dein Konto zugreifen wollte.'],
-['Ein Klick zu viel','Du hast einen verdächtigen Link geöffnet und die Seite wieder geschlossen. Was machst du als Nächstes?',
-['Ich lösche die Nachricht und warte ab.','Ich leite den Link zur Prüfung an mein Team weiter.','Ich melde der IT die Nachricht und beschreibe, was ich angeklickt habe.'],2,
-'Eine frühe Meldung hilft der IT, weitere Betroffene zu schützen. Nutze den bekannten Meldeweg und öffne den Link nicht erneut.']
-]},
-it:{
-brand:'Quiz sulla sicurezza',topic:'Riconoscere il phishing',step:'Domanda',of:'di',right:'Esatto.',wrong:'La risposta più sicura è la',next:'Prossima domanda',finish:'Vedi il risultato',restart:'Riprova',score:'corrette',end:'Risultato',note:'Nessun accesso richiesto. Le risposte restano nel browser solo fino a quando ricarichi la pagina.',
-summary:'Apri i servizi che conosci dai tuoi preferiti. Verifica le richieste insolite tramite un altro canale di fiducia e segnala subito i messaggi sospetti.',
-items:[
-['Un messaggio inatteso','Una mail ti chiede di confermare i tuoi dati personali entro oggi. Come verifichi se la richiesta è autentica?',
-['Rispondo direttamente al messaggio.','Apro il portale del personale dai miei preferiti.','Mi fido del logo aziendale.'],1,
-'Il logo e il nome visualizzato possono trarre in inganno. Dai preferiti puoi aprire il portale abituale senza usare il link del messaggio.'],
-['Una richiesta sul telefono','Ricevi una richiesta di conferma per un accesso che non hai avviato. Cosa fai?',
-['Rifiuto e segnalo il tentativo al reparto IT.','Confermo una volta per far sparire la notifica.','Aspetto la prossima richiesta e poi confermo.'],0,
-'Conferma solo gli accessi che hai avviato personalmente. Il reparto IT può verificare se qualcuno ha tentato di entrare nel tuo account.'],
-['Un clic di troppo','Hai aperto un link sospetto e poi hai chiuso la pagina. Qual è il prossimo passo?',
-['Cancello il messaggio e aspetto.','Giro il link al mio gruppo per farlo controllare.','Segnalo il messaggio al reparto IT e spiego dove ho fatto clic.'],2,
-'Una segnalazione tempestiva aiuta a proteggere anche le altre persone. Usa il canale abituale per le segnalazioni e non riaprire il link.']
-]}}
+ de:{
+ brand:'Sicherheitssimulation',topic:'Übung · Unerwartete E-Mail',title:'Würdest du dich über den Link anmelden?',
+ question:'Eine unerwartete E-Mail fordert dich auf, deine Personaldaten zu aktualisieren. Über einen Link sollst du dich dafür mit deinem Firmenkonto anmelden.',
+ privacy:'Dies ist eine Simulation. Es gibt keine echte Anmeldung. Deine Auswahl bleibt auf dieser Seite.',
+ yes:'Ich würde mich über den Link anmelden.',no:'Ich würde mich dort nicht anmelden.',
+ a:'A gewählt · Ich würde mich anmelden',b:'B gewählt · Ich würde mich nicht anmelden',
+ lesson:'Öffne das Personalportal über ein eigenes Lesezeichen. Kläre die Anfrage über einen bekannten Kontaktweg, bevor du persönliche Daten eingibst.',
+ hub:'Bei einer zugewiesenen Übung bestätigst du deine Auswahl A oder B selbst im HUB unter „Meine Übungen“. Erst diese Bestätigung zählt.',
+ next:'Simulation neu starten',footer:'Keine Passworteingabe · Keine automatische Übertragung an den HUB'
+ },
+ it:{
+ brand:'Simulazione di sicurezza',topic:'Esercitazione · Email inattesa',title:'Accederesti tramite il link?',
+ question:'Una email inattesa ti chiede di aggiornare i dati personali. Per farlo dovresti accedere tramite un link con il tuo account aziendale.',
+ privacy:'È una simulazione. Non viene effettuato alcun accesso. La scelta resta su questa pagina.',
+ yes:'Accederei tramite il link.',no:'Non accederei tramite il link.',
+ a:'Scelta A · Accederei',b:'Scelta B · Non accederei',
+ lesson:'Apri il portale del personale dai tuoi preferiti. Verifica la richiesta tramite un contatto noto prima di inserire dati personali.',
+ hub:'Se ti è stata assegnata questa esercitazione, conferma la scelta A o B in HUB nella sezione “Le mie esercitazioni”. Conta solo la conferma in HUB.',
+ next:'Ricomincia la simulazione',footer:'Nessuna password · Nessun invio automatico a HUB'
+ }}
 const el=id=>document.getElementById(id)
-let lang='de',index=0,answers=[]
-function draw(move=false){
- const c=copy[lang],n=c.items.length,done=index===n,item=c.items[index],picked=answers[index]
+let lang='de',answer=''
+function render(){
+ const c=copy[lang]
  document.documentElement.lang=lang
- document.title=el('brand').textContent=c.brand
+ document.title=c.brand
  for(const code of Object.keys(copy))el(code).setAttribute('aria-pressed',String(code===lang))
- document.querySelector('footer').textContent=c.note
- el('topic').textContent=done?c.end:c.topic
- el('count').textContent=done?'✓':c.step+' '+(index+1)+' '+c.of+' '+n
- const bar=document.querySelector('progress')
- bar.max=n
- bar.value=answers.length
- bar.setAttribute('aria-label',c.brand)
- el('title').textContent=done?answers.filter((a,i)=>a===c.items[i][3]).length+' '+c.of+' '+n+' '+c.score:item[0]
- el('question').textContent=done?c.summary:item[1]
- el('choices').replaceChildren()
- el('feedback').textContent=''
- el('next').hidden=!done&&picked===undefined
- el('next').textContent=done?c.restart:index===n-1?c.finish:c.next
- if(!done){
-  item[2].forEach((label,i)=>{
-   const b=document.createElement('button'),letter=document.createElement('b')
-   letter.textContent='ABC'[i]
-   b.append(letter,label)
-   if(picked!==undefined){
-    b.disabled=true
-    if(i===item[3])b.className='good'
-    else if(i===picked)b.className='bad'
-   }
-   b.onclick=()=>{if(answers[index]===undefined){answers.push(i);draw();el('next').focus()}}
-   el('choices').append(b)
-  })
-  if(picked!==undefined)el('feedback').textContent=(picked===item[3]?c.right:(lang==='de'?'Deine Antwort war ':'Hai scelto la ')+'ABC'[picked]+'. '+c.wrong+' '+'ABC'[item[3]]+'.')+' '+item[4]
+ for(const id of ['brand','topic','title','question','privacy','next'])el(id).textContent=c[id]
+ document.querySelector('footer').textContent=c.footer
+ for(const id of ['yes','no']){
+  const b=el(id)
+  b.querySelector('span').textContent=c[id]
+  b.disabled=!!answer
+  b.setAttribute('aria-pressed',String(id===answer))
  }
- if(move)el('title').focus()
+ el('next').hidden=!answer
+ el('feedback').replaceChildren()
+ if(answer){
+  for(const key of [answer==='yes'?'a':'b','hub','lesson']){
+   const part=document.createElement(key==='hub'||key==='lesson'?'p':'strong')
+   part.textContent=c[key]
+   el('feedback').append(part)
+  }
+ }
 }
-for(const code of Object.keys(copy))el(code).onclick=()=>{lang=code;draw()}
-el('next').onclick=()=>{
- if(index===copy[lang].items.length){index=0;answers=[]}
- else if(answers[index]!==undefined)index++
- draw(true)
-}
-draw()
+for(const code of Object.keys(copy))el(code).onclick=()=>{lang=code;render()}
+for(const id of ['yes','no'])el(id).onclick=()=>{answer=id;render();el('feedback').focus()}
+el('next').onclick=()=>{answer='';render();el('title').focus();window.scrollTo(0,0)}
+render()
 </script>
 </html>
